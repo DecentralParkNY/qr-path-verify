@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Beam · scan-to-send</title>
+<style>
+  :root{
+    --bg:#0a0e17;
+    --ink:#f3f6ff;
+    --muted:#8a95b2;
+    --accent:#00e5a8;
+    --accent-2:#6c8bff;
+    --line:rgba(255,255,255,.08);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(900px 600px at 82% -8%,rgba(108,139,255,.22),transparent 60%),
+      radial-gradient(700px 500px at 10% 110%,rgba(0,229,168,.16),transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    min-height:100%;
+    display:grid;
+    place-items:center;
+    padding:40px 20px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{width:min(420px,100%);}
+  .brand{
+    display:flex;align-items:center;gap:11px;margin-bottom:26px;
+  }
+  .logo{
+    width:34px;height:34px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:grid;place-items:center;
+    box-shadow:0 8px 26px rgba(0,229,168,.35);
+  }
+  .logo span{font-weight:800;color:#05121b;font-size:20px;line-height:1}
+  .brand h1{font-size:19px;letter-spacing:-.02em;font-weight:750}
+  .brand .tag{color:var(--muted);font-size:12px;font-weight:500;margin-top:1px}
+
+  .pitch{
+    font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-.03em;
+    margin:6px 0 22px;
+  }
+  .pitch em{
+    font-style:normal;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+    border:1px solid var(--line);
+    border-radius:26px;
+    padding:26px 24px 24px;
+    backdrop-filter:blur(8px);
+  }
+  .card .eyebrow{
+    color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.16em;
+    text-transform:uppercase;margin-bottom:16px;
+  }
+
+  .qr{
+    position:relative;
+    width:190px;height:190px;margin:2px auto 6px;
+    border-radius:20px;
+    background:#fff;
+    display:grid;place-items:center;
+    box-shadow:0 20px 50px rgba(0,0,0,.45);
+    overflow:hidden;
+  }
+  .qr svg{width:150px;height:150px}
+  .scan{
+    position:absolute;left:8%;right:8%;height:2px;top:10%;
+    background:linear-gradient(90deg,transparent,var(--accent),transparent);
+    box-shadow:0 0 14px 2px var(--accent);
+    animation:sweep 2.4s ease-in-out infinite;
+  }
+  @keyframes sweep{
+    0%,100%{top:12%;opacity:.25}
+    50%{top:86%;opacity:1}
+  }
+
+  .hint{text-align:center;color:var(--muted);font-size:13px;margin:14px 0 20px}
+  .hint b{color:var(--ink);font-weight:650}
+
+  .beam{
+    width:100%;border:0;cursor:pointer;
+    padding:16px;border-radius:16px;
+    font-size:15px;font-weight:750;letter-spacing:-.01em;color:#05121b;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    box-shadow:0 12px 30px rgba(0,229,168,.28);
+    transition:transform .12s ease,box-shadow .2s ease,filter .2s ease;
+  }
+  .beam:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  .beam:active{transform:translateY(1px) scale(.99)}
+  .beam[data-state="linked"]{
+    background:linear-gradient(135deg,#1a2333,#141b29);color:var(--accent);
+    box-shadow:none;border:1px solid var(--line);
+  }
+
+  .devices{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    margin-top:16px;color:var(--muted);font-size:12px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:#39435c;transition:all .3s}
+  .dot.on{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+
+  footer{text-align:center;color:var(--muted);font-size:11px;margin-top:22px;opacity:.7}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo"><span>⟶</span></div>
+      <div>
+        <h1>Beam</h1>
+        <div class="tag">phone → screen, instantly</div>
+      </div>
+    </div>
+
+    <p class="pitch">Point your phone at the screen and <em>beam anything across</em> — no cable, no login, no wait.</p>
+
+    <div class="card">
+      <div class="eyebrow">Scan to pair · Room 2</div>
+
+      <div class="qr" id="qr">
+        <svg viewBox="0 0 21 21" shape-rendering="crispEdges" aria-hidden="true">
+          <rect width="21" height="21" fill="#fff"/>
+          <g fill="#0a0e17">
+            <path d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2z"/>
+            <path d="M14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3z"/>
+            <path d="M0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2z"/>
+            <path d="M9 0h1v1H9zM11 0h1v2h-1zM9 2h2v1H9zM12 1h1v1h-1zM8 3h3v1H8zM12 3h2v1h-2zM9 4h1v1H9zM11 4h1v1h-1zM13 4h1v2h-1zM8 5h2v1H8zM11 5h1v1h-1zM9 6h3v1H9z"/>
+            <path d="M0 8h1v1H0zM2 8h2v1H2zM5 8h1v2H5zM1 9h1v1H1zM3 9h1v3H3zM0 10h2v1H0zM4 10h1v1H4zM1 11h2v1H1zM0 12h1v1H0zM2 13h3v1H2z"/>
+            <path d="M14 8h2v1h-2zM17 8h1v1h-1zM19 8h2v1h-2zM16 9h1v2h-1zM18 9h1v1h-1zM20 9h1v3h-1zM14 10h1v1h-1zM17 10h1v1h-1zM15 11h2v1h-2zM18 11h1v2h-1zM14 12h2v1h-2zM17 12h1v1h-1z"/>
+            <path d="M8 8h1v3H8zM9 9h2v1H9zM8 12h2v1H8zM11 8h2v1h-2zM12 10h1v3h-1zM10 11h1v1h-1zM8 14h1v2H8zM10 14h3v1h-3zM9 16h2v1H9zM8 18h2v1H8zM11 17h2v2h-2zM8 20h5v1H8zM14 14h1v1h-1zM16 14h2v1h-2zM19 14h2v1h-2zM14 16h3v1h-3zM18 16h1v2h-1zM20 16h1v3h-1zM14 18h2v1h-2zM17 18h1v1h-1zM14 20h4v1h-4z"/>
+          </g>
+        </svg>
+        <div class="scan"></div>
+      </div>
+
+      <div class="hint" id="hint">Aim your camera here — <b>3 photos</b> ready to import</div>
+
+      <button class="beam" id="beam">Beam to this screen</button>
+
+      <div class="devices" id="devices">
+        <span class="dot" id="d1"></span>
+        <span class="dot" id="d2"></span>
+        <span class="dot" id="d3"></span>
+        <span id="dlabel">waiting for a phone…</span>
+      </div>
+    </div>
+
+    <footer>Concept mock · Beam v0 · nothing is uploaded</footer>
+  </div>
+
+<script>
+  const beam = document.getElementById('beam');
+  const hint = document.getElementById('hint');
+  const dlabel = document.getElementById('dlabel');
+  const dots = [document.getElementById('d1'),document.getElementById('d2'),document.getElementById('d3')];
+  let linked = false;
+
+  beam.addEventListener('click', () => {
+    if (linked) {
+      // reset the demo
+      linked = false;
+      beam.dataset.state = '';
+      beam.textContent = 'Beam to this screen';
+      hint.innerHTML = 'Aim your camera here — <b>3 photos</b> ready to import';
+      dlabel.textContent = 'waiting for a phone…';
+      dots.forEach(d => d.classList.remove('on'));
+      return;
+    }
+    linked = true;
+    beam.dataset.state = 'linked';
+    beam.textContent = '✓ Linked — beaming 3 items';
+    dlabel.textContent = 'iPhone · "Kitchen build"';
+    hint.innerHTML = 'Landed on screen. <b>Tap again</b> to reset the demo.';
+    dots.forEach((d,i) => setTimeout(() => d.classList.add('on'), 180*(i+1)));
+  });
+</script>
+</body>
+</html>
